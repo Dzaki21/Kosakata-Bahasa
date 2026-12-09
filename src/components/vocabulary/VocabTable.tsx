@@ -5,8 +5,6 @@ import {
   Edit2,
   Trash2,
   Filter,
-  ChevronLeft,
-  ChevronRight,
   Sparkles,
   Calendar,
   Layers,
@@ -24,8 +22,6 @@ interface VocabTableProps {
   onAddNew: () => void;
 }
 
-const ITEMS_PER_PAGE = 12;
-
 export const VocabTable: React.FC<VocabTableProps> = ({
   vocabularies,
   onEdit,
@@ -35,7 +31,6 @@ export const VocabTable: React.FC<VocabTableProps> = ({
   const [searchTerm, setSearchTerm] = useState('');
   const [articleFilter, setArticleFilter] = useState<GermanArticle | 'all'>('all');
   const [statusFilter, setStatusFilter] = useState<ReviewStatus | 'all'>('all');
-  const [currentPage, setCurrentPage] = useState(1);
 
   // Filtered list
   const filteredList = useMemo(() => {
@@ -66,19 +61,6 @@ export const VocabTable: React.FC<VocabTableProps> = ({
     });
   }, [vocabularies, searchTerm, articleFilter, statusFilter]);
 
-  // Pagination calculation
-  const totalPages = Math.ceil(filteredList.length / ITEMS_PER_PAGE) || 1;
-  const paginatedList = useMemo(() => {
-    const start = (currentPage - 1) * ITEMS_PER_PAGE;
-    return filteredList.slice(start, start + ITEMS_PER_PAGE);
-  }, [filteredList, currentPage]);
-
-  const handlePageChange = (newPage: number) => {
-    if (newPage >= 1 && newPage <= totalPages) {
-      setCurrentPage(newPage);
-    }
-  };
-
   return (
     <div className="space-y-4">
       {/* Search and Filters Bar */}
@@ -91,7 +73,6 @@ export const VocabTable: React.FC<VocabTableProps> = ({
             value={searchTerm}
             onChange={e => {
               setSearchTerm(e.target.value);
-              setCurrentPage(1);
             }}
             placeholder="Cari kata Jerman, arti Indonesia, atau contoh kalimat..."
             className="w-full pl-9 pr-4 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
@@ -107,7 +88,6 @@ export const VocabTable: React.FC<VocabTableProps> = ({
               value={articleFilter}
               onChange={e => {
                 setArticleFilter(e.target.value as GermanArticle | 'all');
-                setCurrentPage(1);
               }}
               className="text-xs font-semibold py-1.5 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-none"
             >
@@ -126,7 +106,6 @@ export const VocabTable: React.FC<VocabTableProps> = ({
               value={statusFilter}
               onChange={e => {
                 setStatusFilter(e.target.value as ReviewStatus | 'all');
-                setCurrentPage(1);
               }}
               className="text-xs font-semibold py-1.5 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-none"
             >
@@ -183,7 +162,7 @@ export const VocabTable: React.FC<VocabTableProps> = ({
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
-                {paginatedList.map(vocab => (
+                {filteredList.map(vocab => (
                   <tr
                     key={vocab.id}
                     className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors group"
@@ -280,33 +259,12 @@ export const VocabTable: React.FC<VocabTableProps> = ({
           </div>
         )}
 
-        {/* Pagination Footer */}
-        {totalPages > 1 && (
+        {/* Total Count Footer */}
+        {filteredList.length > 0 && (
           <div className="px-4 py-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
             <span>
-              Menampilkan {(currentPage - 1) * ITEMS_PER_PAGE + 1} -{' '}
-              {Math.min(currentPage * ITEMS_PER_PAGE, filteredList.length)} dari {filteredList.length} kata
+              Menampilkan semua {filteredList.length} kata
             </span>
-
-            <div className="flex items-center space-x-1">
-              <button
-                onClick={() => handlePageChange(currentPage - 1)}
-                disabled={currentPage === 1}
-                className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 disabled:opacity-30 hover:bg-slate-50 dark:hover:bg-slate-800"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <span className="px-2 font-medium">
-                {currentPage} / {totalPages}
-              </span>
-              <button
-                onClick={() => handlePageChange(currentPage + 1)}
-                disabled={currentPage === totalPages}
-                className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 disabled:opacity-30 hover:bg-slate-50 dark:hover:bg-slate-800"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
           </div>
         )}
       </div>
