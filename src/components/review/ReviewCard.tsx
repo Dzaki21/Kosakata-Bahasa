@@ -1,6 +1,7 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Volume2,
+  VolumeX,
   CheckCircle2,
   XCircle,
   HelpCircle,
@@ -13,7 +14,7 @@ import { Rating } from '../../types';
 import { ArticleBadge } from '../common/ArticleBadge';
 import { GermanSpecialChars } from '../common/GermanSpecialChars';
 import { RatingButtons } from './RatingButtons';
-import { speakGerman } from '../../utils/speech';
+import { speakGerman, isAudioEnabled, setAudioEnabled } from '../../utils/speech';
 import { ValidationResult } from '../../services/validator';
 
 interface ReviewCardProps {
@@ -44,7 +45,14 @@ export const ReviewCard: React.FC<ReviewCardProps> = ({
   onQuit,
 }) => {
   const inputRef = useRef<HTMLInputElement>(null);
+  const [audioEnabled, setAudioEnabledState] = useState<boolean>(() => isAudioEnabled());
   const { vocab, direction } = card;
+
+  const handleToggleAudio = () => {
+    const next = !audioEnabled;
+    setAudioEnabledState(next);
+    setAudioEnabled(next);
+  };
 
   // Auto-focus input on card change or submit
   useEffect(() => {
@@ -111,13 +119,29 @@ export const ReviewCard: React.FC<ReviewCardProps> = ({
           </span>
         </div>
 
-        <button
-          onClick={onQuit}
-          className="text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 flex items-center space-x-1 px-2 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-        >
-          <X className="w-3.5 h-3.5" />
-          <span>Keluar Sesi</span>
-        </button>
+        <div className="flex items-center space-x-2">
+          <button
+            type="button"
+            onClick={handleToggleAudio}
+            className={`text-xs flex items-center space-x-1 px-2.5 py-1 rounded-lg border transition-colors ${
+              audioEnabled
+                ? 'text-brand-600 dark:text-brand-400 border-brand-200 dark:border-brand-800 bg-brand-50/70 dark:bg-brand-950/40 hover:bg-brand-100 dark:hover:bg-brand-900/40'
+                : 'text-slate-400 dark:text-slate-500 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
+            }`}
+            title={audioEnabled ? 'Matikan audio' : 'Nyalakan audio'}
+          >
+            {audioEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+            <span>{audioEnabled ? 'Audio Aktif' : 'Audio Mati'}</span>
+          </button>
+
+          <button
+            onClick={onQuit}
+            className="text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 flex items-center space-x-1 px-2 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+          >
+            <X className="w-3.5 h-3.5" />
+            <span>Keluar Sesi</span>
+          </button>
+        </div>
       </div>
 
       {/* Progress Line */}
